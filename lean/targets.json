@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-234809-4A11-FixedBudgetComponentCountTransfers",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every fixed integer $b\\ge 2$, establish the following classification of transfers involving the component count.\n\n1. **Trees.** For each $\\varepsilon>0$ there is a single tree with $n>b$ and all three target optima positive. For each of the directions $\\mathrm{PC}\\to\\mathrm{NC}$, $\\mathrm{LCC}\\to\\mathrm{NC}$, $\\mathrm{NC}\\to\\mathrm{PC}$, and $\\mathrm{NC}\\to\\mathrm{LCC}$, every exact source optimizer on that tree has transfer value below $\\varepsilon$.\n2. **Transfers into the component count at bounded degree.** For every integer $\\Delta\\ge 3$, on every connected graph with $n>b$ and maximum degree at most $\\Delta$ with $M_{\\mathrm{NC}}(G,b)>0$, every exact PC optimizer and every exact LCC optimizer has transfer value into NC at least $1/[b(\\Delta-1)]$.\n3. **Transfers out of the component count on subcubic trees.** For each $w\\in\\{\\mathrm{PC},\\mathrm{LCC}\\}$, the infimum of $\\tau^+_{\\mathrm{NC}\\to w}(G,b)$ over trees with $n>b$, maximum degree at most three, and $M_w(G,b)>0$ is zero. The domain for each target is nonempty.\n4. **Connected graphs of maximum degree at most two.** Every such graph with $n>b$ has an exact optimizer common to NC, PC, and LCC. For every ordered pair of these objectives, the optimistic transfer ratio is one whenever the selected target optimum is positive.",
+          "title": "Fixed-Budget Component-Count Transfers on Trees and Bounded-Degree Graphs",
+          "value": "The classification determines which directions involving the component count can vanish on trees and on fixed-degree classes. It also gives a pointwise lower bound for incoming directions and a common optimizer at maximum degree two."
+        },
+        "zh": {
+          "statement": "对每个固定整数 $b\\ge 2$，证明下列涉及连通分量数的转移结论。\n\n1. **树。** 对任意 $\\varepsilon>0$，存在同一棵满足 $n>b$ 且三个目标最优值均为正的树。在 $\\mathrm{PC}\\to\\mathrm{NC}$、$\\mathrm{LCC}\\to\\mathrm{NC}$、$\\mathrm{NC}\\to\\mathrm{PC}$ 和 $\\mathrm{NC}\\to\\mathrm{LCC}$ 四个方向上，这棵树的每个精确源最优解的转移值均小于 $\\varepsilon$。\n2. **有界度图中转入分量数。** 对任意整数 $\\Delta\\ge 3$，若连通图满足 $n>b$、最大度至多 $\\Delta$ 且 $M_{\\mathrm{NC}}(G,b)>0$，则每个 PC 精确最优解及每个 LCC 精确最优解向 NC 的转移值均至少为 $1/[b(\\Delta-1)]$。\n3. **最大度至多三的树中从分量数转出。** 对每个 $w\\in\\{\\mathrm{PC},\\mathrm{LCC}\\}$，在满足 $n>b$、最大度至多三且 $M_w(G,b)>0$ 的树上，$\\tau^+_{\\mathrm{NC}\\to w}(G,b)$ 的下确界为零。每个目标所对应的定义域都非空。\n4. **最大度至多二的连通图。** 每个满足 $n>b$ 的这类图都有一个 NC、PC 和 LCC 共有的精确最优解。三种目标组成的任意有序对，只要所选目标的最优值为正，其乐观转移比就等于一。",
+          "title": "树与有界度图上的固定预算分量数转移",
+          "value": "该分类确定树和固定度数上界的图类中，哪些涉及分量数的转移方向可以趋零，同时给出转入方向的逐点正下界，以及最大度至多二时的共同最优解。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Onur Uğurlu"
+        ],
+        "locator": "Section 9, first paragraph, page 17, fixed-budget clause on the directions involving the component count. Definitions 1 and 2 give the conventions.",
+        "path": "README.md",
+        "prior_credit": "Onur Uğurlu posed the question. The pinned Trureturing classification supplies the fixed-budget resolution.",
+        "revision": "522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
+        "sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d"
+      },
+      "state": "preparing",
+      "target_digest": "eaa6211570f7f197f72add4f188da4b441515b2cdd0a71c8bdbf4a14decde158"
+    }
+  }
 }
