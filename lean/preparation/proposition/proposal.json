@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $G$ be a finite simple connected graph on $n$ vertices. Fix an integer budget $b$ with $2\\le b<n$, and let $D\\subseteq V(G)$ have $|D|=b$. Write $c_1,\\ldots,c_m$ for the positive sizes of the components of the induced survivor graph $G-D$.",
+      "id": "survivor-domain",
+      "lean_fragment": "def ugurluSurvivors {V : Type*} [DecidableEq V] (D : Finset V) : Set V :=\n  {v | v ∉ D}\n\ndef ugurluSurvivorGraph {V : Type*} [DecidableEq V] (G : SimpleGraph V) (D : Finset V) :\n    SimpleGraph (ugurluSurvivors D) :=\n  G.induce (ugurluSurvivors D)\n\nprivate instance ugurluFintypeSurvivors {V : Type*} [DecidableEq V] [Fintype V]\n    (D : Finset V) : Fintype (ugurluSurvivors D) :=\n  Fintype.ofFinset (Dᶜ) (by simp [ugurluSurvivors])\n\nprivate instance ugurluDecidableSurvivorAdj {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) (D : Finset V) [DecidableRel G.Adj] :\n    DecidableRel (ugurluSurvivorGraph G D).Adj :=\n  fun x y => inferInstanceAs (Decidable (G.Adj x.val y.val))\n\ndef ugurluComponentSizes {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : Multiset ℕ :=\n  (Finset.univ : Finset (ugurluSurvivorGraph G D).ConnectedComponent).val.map\n    (fun C => C.supp.toFinset.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the scores that count deleted vertices as lost.\n$$\n\\operatorname{NC}(D)=m-1,\\qquad\n\\operatorname{PC}(D)=\\binom n2-\\sum_{i=1}^{m}\\binom{c_i}{2},\\qquad\n\\operatorname{LCC}(D)=n-\\max_i c_i.\n$$",
+      "id": "inclusive-scores",
+      "lean_fragment": "def ugurluNC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  (ugurluComponentSizes G D).card - 1\n\ndef ugurluPC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  (Fintype.card V).choose 2 - ((ugurluComponentSizes G D).map (fun c => c.choose 2)).sum\n\ndef ugurluLCC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  Fintype.card V - (ugurluComponentSizes G D).sup",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an objective $w$, let $M_w(G,b)$ be its maximum over all deletions of exactly $b$ vertices. An exact $u$-optimizer is such a deletion attaining $M_u(G,b)$. Whenever $M_w(G,b)>0$, the transfer value of an exact $u$-optimizer $D$ is $w(D)/M_w(G,b)$. The optimistic ratio $\\tau^+_{u\\to w}(G,b)$ is the maximum of this value over all exact $u$-optimizers.",
+      "id": "exact-maxima-and-transfer",
+      "lean_fragment": "def ugurluMaximum {V : Type*} [Fintype V] (score : Finset V → ℕ) (b : ℕ) : ℕ :=\n  ((Finset.univ : Finset V).powersetCard b).sup score\n\ndef ugurluExactOptimizer {V : Type*} [Fintype V]\n    (score : Finset V → ℕ) (b : ℕ) (D : Finset V) : Prop :=\n  D.card = b ∧ score D = ugurluMaximum score b\n\nnoncomputable def ugurluRatio {V : Type*} [Fintype V]\n    (target : Finset V → ℕ) (b : ℕ) (D : Finset V) : ℝ :=\n  (target D : ℝ) / (ugurluMaximum target b : ℝ)\n\nopen scoped Classical\n\nnoncomputable def ugurluOptimisticRatio {V : Type*} [Fintype V]\n    (source target : Finset V → ℕ) (b : ℕ) : ℝ :=\n  let choices := ((Finset.univ : Finset V).powersetCard b).filter\n    (fun D => source D = ugurluMaximum source b)\n  (↑(choices.sup target : ℕ) : ℝ) / (ugurluMaximum target b : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every fixed integer $b\\ge 2$, establish the following classification of transfers involving the component count.\n\n1. **Trees.** For each $\\varepsilon>0$ there is a single tree with $n>b$ and all three target optima positive. For each of the directions $\\mathrm{PC}\\to\\mathrm{NC}$, $\\mathrm{LCC}\\to\\mathrm{NC}$, $\\mathrm{NC}\\to\\mathrm{PC}$, and $\\mathrm{NC}\\to\\mathrm{LCC}$, every exact source optimizer on that tree has transfer value below $\\varepsilon$.",
+      "id": "tree-simultaneous-vanishing",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (b : ℕ), 2 ≤ b →\n    (∀ ε : ℝ, 0 < ε →\n      ∃ (V : Type) (f : Fintype V) (d : DecidableEq V)\n          (G : SimpleGraph V) (a : DecidableRel G.Adj),\n        letI := f\n        letI := d\n        letI := a\n        G.IsTree ∧ b < Fintype.card V ∧\n          0 < ugurluMaximum (ugurluNC G) b ∧\n          0 < ugurluMaximum (ugurluPC G) b ∧\n          0 < ugurluMaximum (ugurluLCC G) b ∧\n          ∀ Dn Dp Dl : Finset V,\n            ugurluExactOptimizer (ugurluNC G) b Dn →\n            ugurluExactOptimizer (ugurluPC G) b Dp →\n            ugurluExactOptimizer (ugurluLCC G) b Dl →\n            ugurluRatio (ugurluNC G) b Dp < ε ∧ ugurluRatio (ugurluNC G) b Dl < ε ∧\n            ugurluRatio (ugurluPC G) b Dn < ε ∧ ugurluRatio (ugurluLCC G) b Dn < ε) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. **Transfers into the component count at bounded degree.** For every integer $\\Delta\\ge 3$, on every connected graph with $n>b$ and maximum degree at most $\\Delta$ with $M_{\\mathrm{NC}}(G,b)>0$, every exact PC optimizer and every exact LCC optimizer has transfer value into NC at least $1/[b(\\Delta-1)]$.",
+      "id": "bounded-degree-incoming",
+      "lean_fragment": "    (∀ {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V)\n      [DecidableRel G.Adj] (Δ : ℕ), G.Connected → b < Fintype.card V →\n      3 ≤ Δ → G.maxDegree ≤ Δ → 0 < ugurluMaximum (ugurluNC G) b →\n      (∀ D : Finset V, ugurluExactOptimizer (ugurluPC G) b D →\n        1 / (↑(b * (Δ - 1)) : ℝ) ≤ ugurluRatio (ugurluNC G) b D) ∧\n      (∀ D : Finset V, ugurluExactOptimizer (ugurluLCC G) b D →\n        1 / (↑(b * (Δ - 1)) : ℝ) ≤ ugurluRatio (ugurluNC G) b D)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "3. **Transfers out of the component count on subcubic trees.** For each $w\\in\\{\\mathrm{PC},\\mathrm{LCC}\\}$, the infimum of $\\tau^+_{\\mathrm{NC}\\to w}(G,b)$ over trees with $n>b$, maximum degree at most three, and $M_w(G,b)>0$ is zero. The domain for each target is nonempty.",
+      "id": "subcubic-outgoing",
+      "lean_fragment": "    (∀ pc : Bool, (ugurluSubcubicRatios b pc).Nonempty ∧ sInf (ugurluSubcubicRatios b pc) = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "4. **Connected graphs of maximum degree at most two.** Every such graph with $n>b$ has an exact optimizer common to NC, PC, and LCC. For every ordered pair of these objectives, the optimistic transfer ratio is one whenever the selected target optimum is positive.",
+      "id": "degree-two-common-optimizer",
+      "lean_fragment": "    (∀ {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V)\n      [DecidableRel G.Adj], G.Connected → G.maxDegree ≤ 2 → b < Fintype.card V →\n      (∃ D : Finset V, ugurluExactOptimizer (ugurluNC G) b D ∧\n        ugurluExactOptimizer (ugurluPC G) b D ∧ ugurluExactOptimizer (ugurluLCC G) b D) ∧\n      ∀ source target : Finset V → ℕ,\n        (source = ugurluNC G ∨ source = ugurluPC G ∨ source = ugurluLCC G) →\n        (target = ugurluNC G ∨ target = ugurluPC G ∨ target = ugurluLCC G) →\n        0 < ugurluMaximum target b → ugurluOptimisticRatio source target b = 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
+  "reading": {
+    "en": {
+      "contribution": "The frozen statement specifies simultaneous vanishing of the four component-count directions on trees, a uniform lower bound for both incoming directions at fixed maximum degree at least three, zero optimistic infima for both outgoing directions on trees of maximum degree at most three, and a common exact optimizer at maximum degree at most two.",
+      "credit": "Onur Uğurlu posed the restricted-class transfer question in Section 9 of the first arXiv version and defined the damages and tie convention in Section 2. The fixed Trureturing classification supplies the answer for the selected fixed-budget component-count question.",
+      "motivation": "A deletion that creates many components can leave most surviving vertices in a single large component. Trees and degree bounds show when this difference matters for transferring an optimal deletion between the three damage measures.",
+      "statement": "For every fixed integer $b\\ge 2$, establish the following classification of transfers involving the component count.\n\n1. **Trees.** For each $\\varepsilon>0$ there is a single tree with $n>b$ and all three target optima positive. For each of the directions $\\mathrm{PC}\\to\\mathrm{NC}$, $\\mathrm{LCC}\\to\\mathrm{NC}$, $\\mathrm{NC}\\to\\mathrm{PC}$, and $\\mathrm{NC}\\to\\mathrm{LCC}$, every exact source optimizer on that tree has transfer value below $\\varepsilon$.\n2. **Transfers into the component count at bounded degree.** For every integer $\\Delta\\ge 3$, on every connected graph with $n>b$ and maximum degree at most $\\Delta$ with $M_{\\mathrm{NC}}(G,b)>0$, every exact PC optimizer and every exact LCC optimizer has transfer value into NC at least $1/[b(\\Delta-1)]$.\n3. **Transfers out of the component count on subcubic trees.** For each $w\\in\\{\\mathrm{PC},\\mathrm{LCC}\\}$, the infimum of $\\tau^+_{\\mathrm{NC}\\to w}(G,b)$ over trees with $n>b$, maximum degree at most three, and $M_w(G,b)>0$ is zero. The domain for each target is nonempty.\n4. **Connected graphs of maximum degree at most two.** Every such graph with $n>b$ has an exact optimizer common to NC, PC, and LCC. For every ordered pair of these objectives, the optimistic transfer ratio is one whenever the selected target optimum is positive.",
+      "title": "Fixed-Budget Component-Count Transfers on Trees and Bounded-Degree Graphs"
+    },
+    "zh": {
+      "contribution": "冻结命题给出固定预算下的四项结论。树上的四个方向可同时趋零，固定度上界至少为三时两个转入方向有统一正下界，最大度至多三的树上两个转出方向的乐观比值下确界均为零，最大度至多二的连通图则有共同精确最优解。",
+      "credit": "Onur Uğurlu 在论文的第一个 arXiv 版本第九节提出受限图类上的转移问题，并在第二节定义评分和并列最优解的处理方式。固定提交中的 Trureturing 分类定理给出了所选固定预算分量数问题的解答。",
+      "motivation": "一次删点可以产生很多连通分量，同时把大部分幸存顶点留在同一个大分量中。在树和有界度图上比较这三种损失评分，可以确定这种差别何时会影响最优删点方案的转移。",
+      "statement": "对每个固定整数 $b\\ge 2$，证明下列涉及连通分量数的转移结论。\n\n1. **树。** 对任意 $\\varepsilon>0$，存在同一棵满足 $n>b$ 且三个目标最优值均为正的树。在 $\\mathrm{PC}\\to\\mathrm{NC}$、$\\mathrm{LCC}\\to\\mathrm{NC}$、$\\mathrm{NC}\\to\\mathrm{PC}$ 和 $\\mathrm{NC}\\to\\mathrm{LCC}$ 四个方向上，这棵树的每个精确源最优解的转移值均小于 $\\varepsilon$。\n2. **有界度图中转入分量数。** 对任意整数 $\\Delta\\ge 3$，若连通图满足 $n>b$、最大度至多 $\\Delta$ 且 $M_{\\mathrm{NC}}(G,b)>0$，则每个 PC 精确最优解及每个 LCC 精确最优解向 NC 的转移值均至少为 $1/[b(\\Delta-1)]$。\n3. **最大度至多三的树中从分量数转出。** 对每个 $w\\in\\{\\mathrm{PC},\\mathrm{LCC}\\}$，在满足 $n>b$、最大度至多三且 $M_w(G,b)>0$ 的树上，$\\tau^+_{\\mathrm{NC}\\to w}(G,b)$ 的下确界为零。每个目标所对应的定义域都非空。\n4. **最大度至多二的连通图。** 每个满足 $n>b$ 的这类图都有一个 NC、PC 和 LCC 共有的精确最优解。三种目标组成的任意有序对，只要所选目标的最优值为正，其乐观转移比就等于一。",
+      "title": "树与有界度图上的固定预算分量数转移"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-234809-4A11-FixedBudgetComponentCountTransfers",
+  "review_scope": {
+    "boundary_cases": "A budget of at least two below the order leaves at least one survivor and implies the paper's minimum order of three. When only one vertex survives, component-count damage is zero, and the target guards exclude division by zero while the degree-two common optimizer still applies.",
+    "correspondence": {
+      "conclusion": "The target asks for a common tree witness with four pointwise small ratios, two pointwise incoming lower bounds at fixed degree, separate nonempty subcubic domains with zero outgoing optimistic infima, and a shared optimizer with optimistic ratio one on the positive-target ordered pairs at degree at most two.",
+      "correspondence": "Each frozen clause has a corresponding Lean quantifier block and uses the same directed numerator and target denominator. The two stronger pointwise comparisons imply the optimistic statements in the original terminology because the set of exact source optimizers is finite and nonempty.",
+      "definitions": "The Lean survivor graph is the induced graph on vertices outside the deletion. The multiset lists component sizes with multiplicity. The three natural-number damages use the component count less one, the missing pairs from the original order, and the drop in largest component size from the original order.",
+      "hypotheses": "The common outer budget is at least two and strictly below the order in every graph clause. Solutions delete exactly that many vertices. The tree and connected graph domains, degree bounds, positive epsilon, and positive target guards occur in the clauses that use them.",
+      "reviewer": "site-review-YdYYkXat-HsK3batC3q6RNdFFWYf7HIvbj5e4T2h--8",
+      "scope": "The selected source clause covers whether transfers involving component count vanish at fixed budget. The fixed-degree inbound lower bound requires only uniform positivity, and the common optimizer in the lowest degree class also settles pairwise and largest-component transfers within that class.",
+      "source_statement": "The first paragraph of Section 9 on page 17 of Uğurlu's first arXiv version asks whether the component-count directions remain vanishing on trees or bounded-degree graphs. The frozen formulation answers that clause for each exact fixed budget at least two on the inclusive damage scale of Definitions 1 and 2."
+    },
+    "dependencies": "Definitions 1 and 2 fix the scores and optimistic tie convention. Proposition 29 and Remark 30 supply the unrestricted comparison and identify the restricted-class question. The fixed Trureturing classification and its subcubic witness supply the later proof evidence.",
+    "domains": "The quantified graphs are finite simple undirected graphs. Each clause restricts the graph to a tree or a connected graph as appropriate. Both outgoing subcubic ratio sets quantify over finite vertex types and retain their own positive target maximum.",
+    "nonvacuity": "Exact-budget deletions and their maxima exist because the feasible family is finite and nonempty. The first tree has three positive maxima, the two outgoing ratio sets are expressly nonempty, and the degree-two common optimizer is an explicit existential obligation.",
+    "preparer": "site-publication-522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
+    "reviewer": "site-review-YdYYkXat-HsK3batC3q6RNdFFWYf7HIvbj5e4T2h--8",
+    "source_sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d",
+    "target_digest": "eaa6211570f7f197f72add4f188da4b441515b2cdd0a71c8bdbf4a14decde158"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Onur Uğurlu"
+    ],
+    "locator": "Section 9, first paragraph, page 17, fixed-budget clause on the directions involving the component count. Definitions 1 and 2 give the conventions.",
+    "path": "README.md",
+    "prior_credit": "Onur Uğurlu posed the question. The pinned Trureturing classification supplies the fixed-budget resolution.",
+    "revision": "522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
+    "sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d"
+  },
+  "source_digest": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d",
+  "sources": {
+    "README.md": {
+      "sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen SimpleGraph\n\ndef ugurluSurvivors {V : Type*} [DecidableEq V] (D : Finset V) : Set V :=\n  {v | v ∉ D}\n\ndef ugurluSurvivorGraph {V : Type*} [DecidableEq V] (G : SimpleGraph V) (D : Finset V) :\n    SimpleGraph (ugurluSurvivors D) :=\n  G.induce (ugurluSurvivors D)\n\nprivate instance ugurluFintypeSurvivors {V : Type*} [DecidableEq V] [Fintype V]\n    (D : Finset V) : Fintype (ugurluSurvivors D) :=\n  Fintype.ofFinset (Dᶜ) (by simp [ugurluSurvivors])\n\nprivate instance ugurluDecidableSurvivorAdj {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) (D : Finset V) [DecidableRel G.Adj] :\n    DecidableRel (ugurluSurvivorGraph G D).Adj :=\n  fun x y => inferInstanceAs (Decidable (G.Adj x.val y.val))\n\ndef ugurluComponentSizes {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : Multiset ℕ :=\n  (Finset.univ : Finset (ugurluSurvivorGraph G D).ConnectedComponent).val.map\n    (fun C => C.supp.toFinset.card)\n\ndef ugurluNC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  (ugurluComponentSizes G D).card - 1\n\ndef ugurluPC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  (Fintype.card V).choose 2 - ((ugurluComponentSizes G D).map (fun c => c.choose 2)).sum\n\ndef ugurluLCC {V : Type*} [DecidableEq V] [Fintype V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) : ℕ :=\n  Fintype.card V - (ugurluComponentSizes G D).sup\n\ndef ugurluMaximum {V : Type*} [Fintype V] (score : Finset V → ℕ) (b : ℕ) : ℕ :=\n  ((Finset.univ : Finset V).powersetCard b).sup score\n\ndef ugurluExactOptimizer {V : Type*} [Fintype V]\n    (score : Finset V → ℕ) (b : ℕ) (D : Finset V) : Prop :=\n  D.card = b ∧ score D = ugurluMaximum score b\n\nnoncomputable def ugurluRatio {V : Type*} [Fintype V]\n    (target : Finset V → ℕ) (b : ℕ) (D : Finset V) : ℝ :=\n  (target D : ℝ) / (ugurluMaximum target b : ℝ)\n\nopen scoped Classical\n\nnoncomputable def ugurluOptimisticRatio {V : Type*} [Fintype V]\n    (source target : Finset V → ℕ) (b : ℕ) : ℝ :=\n  let choices := ((Finset.univ : Finset V).powersetCard b).filter\n    (fun D => source D = ugurluMaximum source b)\n  (↑(choices.sup target : ℕ) : ℝ) / (ugurluMaximum target b : ℝ)\n\nnoncomputable def ugurluSubcubicRatios (b : ℕ) (pc : Bool) : Set ℝ :=\n  {r | ∃ (V : Type) (f : Fintype V) (d : DecidableEq V)\n      (G : SimpleGraph V) (a : DecidableRel G.Adj),\n    letI := f\n    letI := d\n    letI := a\n    let target := if pc then ugurluPC G else ugurluLCC G\n    G.IsTree ∧ G.maxDegree ≤ 3 ∧ b < Fintype.card V ∧\n      0 < ugurluMaximum target b ∧ r = ugurluOptimisticRatio (ugurluNC G) target b}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (b : ℕ), 2 ≤ b →\n    (∀ ε : ℝ, 0 < ε →\n      ∃ (V : Type) (f : Fintype V) (d : DecidableEq V)\n          (G : SimpleGraph V) (a : DecidableRel G.Adj),\n        letI := f\n        letI := d\n        letI := a\n        G.IsTree ∧ b < Fintype.card V ∧\n          0 < ugurluMaximum (ugurluNC G) b ∧\n          0 < ugurluMaximum (ugurluPC G) b ∧\n          0 < ugurluMaximum (ugurluLCC G) b ∧\n          ∀ Dn Dp Dl : Finset V,\n            ugurluExactOptimizer (ugurluNC G) b Dn →\n            ugurluExactOptimizer (ugurluPC G) b Dp →\n            ugurluExactOptimizer (ugurluLCC G) b Dl →\n            ugurluRatio (ugurluNC G) b Dp < ε ∧ ugurluRatio (ugurluNC G) b Dl < ε ∧\n            ugurluRatio (ugurluPC G) b Dn < ε ∧ ugurluRatio (ugurluLCC G) b Dn < ε) ∧\n    (∀ {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V)\n      [DecidableRel G.Adj] (Δ : ℕ), G.Connected → b < Fintype.card V →\n      3 ≤ Δ → G.maxDegree ≤ Δ → 0 < ugurluMaximum (ugurluNC G) b →\n      (∀ D : Finset V, ugurluExactOptimizer (ugurluPC G) b D →\n        1 / (↑(b * (Δ - 1)) : ℝ) ≤ ugurluRatio (ugurluNC G) b D) ∧\n      (∀ D : Finset V, ugurluExactOptimizer (ugurluLCC G) b D →\n        1 / (↑(b * (Δ - 1)) : ℝ) ≤ ugurluRatio (ugurluNC G) b D)) ∧\n    (∀ pc : Bool, (ugurluSubcubicRatios b pc).Nonempty ∧ sInf (ugurluSubcubicRatios b pc) = 0) ∧\n    (∀ {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V)\n      [DecidableRel G.Adj], G.Connected → G.maxDegree ≤ 2 → b < Fintype.card V →\n      (∃ D : Finset V, ugurluExactOptimizer (ugurluNC G) b D ∧\n        ugurluExactOptimizer (ugurluPC G) b D ∧ ugurluExactOptimizer (ugurluLCC G) b D) ∧\n      ∀ source target : Finset V → ℕ,\n        (source = ugurluNC G ∨ source = ugurluPC G ∨ source = ugurluLCC G) →\n        (target = ugurluNC G ∨ target = ugurluPC G ∨ target = ugurluLCC G) →\n        0 < ugurluMaximum target b → ugurluOptimisticRatio source target b = 1)\n",
+    "state": "preparing",
+    "target_digest": "eaa6211570f7f197f72add4f188da4b441515b2cdd0a71c8bdbf4a14decde158"
+  },
+  "target_id": "proposition"
+}
