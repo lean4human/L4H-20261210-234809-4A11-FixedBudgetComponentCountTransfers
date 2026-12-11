@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "When the graph order is one larger than the budget, the single survivor is a component of size one and the survivor graph remains well defined.",
+      "clause": "survivor-domain",
+      "conclusion": "The induced graph and the multiset of component sizes are the same objects used by the three manuscript damage scores.",
+      "definitions": "The survivor set excludes precisely the deleted vertices. Induction of the original simple graph preserves exactly the survivor edges, and component supports supply positive sizes with multiplicity.",
+      "dependencies": "The vertex subtype, decidable induced adjacency and finite enumeration of connected components implement the graph and profile in Definition 1.",
+      "hypotheses": "Each graph clause requires a tree or connected graph and the outer budget is at least two and below the graph order. These conditions give the order restriction of Definition 1.",
+      "nonvacuity": "Since the budget is below the finite vertex count, deleting exactly the budget leaves at least one vertex and yields a nonempty component profile.",
+      "quantifiers": "The graph ranges over finite vertex types and the deletion over finite vertex sets of exact budget wherever the corresponding score enters the target.",
+      "scope_and_credit": "The profile and exact attack domain come from Uğurlu's Definition 1. The restriction to each fixed budget of at least two follows his Section 9 question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The paper truncates component damage at zero. With a survivor the component count is at least one, so the manuscript expression and Lean natural subtraction have the same value.",
+      "clause": "inclusive-scores",
+      "conclusion": "The Lean natural scores agree with Definition 1 and the displayed manuscript scores on the stated budget domain. Their values are cast to reals when a ratio is formed.",
+      "definitions": "The component count is reduced by one. Pair damage subtracts the sum of within-component binomial pair counts from the original total. Largest-component damage subtracts the largest survivor component from the original order.",
+      "dependencies": "The multiset count, sum and supremum act on the component sizes of the induced graph. Natural binomial coefficients count the unordered pairs in the paper.",
+      "hypotheses": "A positive number of vertices survives every feasible deletion. The sums and maximum are taken over actual components and use the graph order before deletion for the inclusive baseline.",
+      "nonvacuity": "The survivor order bounds the component maximum and all connected surviving pairs are original pairs. Thus the two natural subtractions retain their intended nonnegative values.",
+      "quantifiers": "The three scores apply to any feasible exact-budget deletion in each graph under consideration and use the same finite survivor profile.",
+      "scope_and_credit": "The inclusive damage convention is Uğurlu's Definition 1. The paper discusses alternate survivor-only normalizations separately in Remark 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Component-count maximum can vanish when the remainder is a singleton or every feasible residual graph is connected. The positive-target guards keep those divisions outside the obligations.",
+      "clause": "exact-maxima-and-transfer",
+      "conclusion": "The pointwise numerator is the target damage of the source-optimal deletion. The optimistic numerator maximizes that damage over the source-optimal family before dividing by the same positive maximum.",
+      "definitions": "The powerset of the vertex set at fixed cardinality gives the feasible family. Filtering by equality with the source maximum gives the source champions for the optimistic numerator.",
+      "dependencies": "The finite powerset, finite maximum and real division realize Uğurlu's Definition 2. Taking the maximum before division is equivalent because the denominator is positive and fixed.",
+      "hypotheses": "A transfer comparison in the target is always guarded by a positive maximum for the chosen denominator, individually or through the requirement of three positive maxima.",
+      "nonvacuity": "Finite vertex sets of the required cardinality exist, and a numerical score attains a maximum on their nonempty finite family, so the exact source optimizer sets are nonempty.",
+      "quantifiers": "Each maximum ranges over all deletions of exactly the fixed budget. Optimistic transfer ranges over all exact source maximizers for the chosen source and target.",
+      "scope_and_credit": "Uğurlu defines this optimistic choice over the full set of source maximizers. The tree and bounded-degree resolutions additionally give pointwise control of every source tie.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The assertion holds starting at budget two for every strictly positive tolerance. It expresses arbitrarily small ratios and requires no attainment of zero by a specific tree.",
+      "clause": "tree-simultaneous-vanishing",
+      "conclusion": "Both ratios into component count and both ratios out of it are strictly below the tolerance for every allowed tuple of source optimizers on the single witness tree.",
+      "definitions": "The four comparisons use the target damage divided by its own optimum on the same tree. The two incoming ratios use component count and the two outgoing ratios use pairwise or largest-component damage.",
+      "dependencies": "The clause uses the induced-profile scores and Definition 2 direction convention. The fixed classification supplies the tree witness and its simultaneous comparisons.",
+      "hypotheses": "The witness is a tree of order greater than the budget with all three target optima positive, and every deletion in the tuple satisfies its exact source optimizer condition.",
+      "nonvacuity": "All three source optimizer sets are nonempty because the exact-budget deletion family is nonempty and finite. Each tuple implication therefore gives the corresponding pointwise bound.",
+      "quantifiers": "For each fixed budget and each positive real tolerance, one tree is chosen before quantifying over the exact component-count, pairwise, and largest-component optimizers.",
+      "scope_and_credit": "Section 9 asks whether the component-count directions remain vanishing on trees. The Trureturing theorem answers this with a common witness and pointwise control of ties.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At bound three the product in the denominator is twice the fixed budget. A degree bound of at most two is handled in the common-optimizer clause.",
+      "clause": "bounded-degree-incoming",
+      "conclusion": "For both directions into component count the lower bound is the reciprocal of a product. Its factors are the fixed budget and one less than the degree bound.",
+      "definitions": "Both incoming ratios divide the component-count damage of the indicated source optimum by the maximum component-count damage over exact-budget deletions.",
+      "dependencies": "The degree and exact budget constraints appear before the real-valued estimate. The fixed upstream bounded-degree theorem compares both source scores to the same component-count maximum.",
+      "hypotheses": "The graph order exceeds the budget, the graph is connected, its maximum degree is bounded by the chosen degree bound, and the component-count maximum is positive.",
+      "nonvacuity": "There are eligible paths with at least two suitably separated surviving vertices. The budget and degree assumptions make the stated numerical lower bound strictly positive.",
+      "quantifiers": "For every fixed budget and every natural degree bound of at least three, the estimate holds on every eligible connected graph and for every exact optimizer of either source score.",
+      "scope_and_credit": "Section 9 asks whether these directions vanish on bounded-degree graphs. A positive bound uniform in graph order resolves that direction of the question for each fixed budget and degree bound.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Maximum degree three is included. The subcubic witness families also lie in each class with a larger allowed degree bound, so vanishing persists there.",
+      "clause": "subcubic-outgoing",
+      "conclusion": "Each target-specific set is nonempty and has infimum zero. Ratios are nonnegative on these domains, and the value zero expresses vanishing as defined in the paper.",
+      "definitions": "The two sets contain optimistic transfers from component count to pairwise damage or to largest-component damage, with the target selected by the Boolean.",
+      "dependencies": "The ratio set definition uses the same positive target guard and optimistic maximization as Definition 2. The fixed DegreeBounds module supplies the witness and infimum.",
+      "hypotheses": "A graph contributes a ratio only if it is a tree with maximum degree at most three, has order greater than the budget, and has positive maximum for the selected target.",
+      "nonvacuity": "The frozen target explicitly pairs nonemptiness with each infimum equation. The fixed upstream subcubic witness has positive maxima for both possible targets.",
+      "quantifiers": "For every fixed budget, each of the two Boolean choices selects a separate target, its own ratio set, and its own infimum statement.",
+      "scope_and_credit": "This resolves the two outgoing bounded-degree directions in Uğurlu's question. The subcubic construction and formal infimum argument are credited to Trureturing.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Paths and cycles are both included. With one survivor the common optimum still exists and only ordered pairs with a positive selected target are assigned ratio one.",
+      "clause": "degree-two-common-optimizer",
+      "conclusion": "A single common exact optimizer exists, and every ordered pair of the three objectives has optimistic ratio one whenever the selected target optimum is positive.",
+      "definitions": "The shared deletion attains the exact-budget maximum of each of the three damage functions. The optimistic ratio is the largest target score among source champions divided by the target maximum.",
+      "dependencies": "The fixed upstream degree-two common optimizer and optimistic transfer theorems use the inclusive scores and the source tie convention of Definitions 1 and 2.",
+      "hypotheses": "The graph is connected, its maximum degree is at most two, and it has more vertices than the fixed budget. Only the ratio conclusion requires positive target optimum.",
+      "nonvacuity": "The required shared optimizer is an explicit witness that also lies in each relevant source champion set and attains the maximum needed for the unit ratio.",
+      "quantifiers": "For every fixed budget and every eligible connected graph, the clause requires one deletion that optimizes all three objectives and covers every ordered pair drawn from them.",
+      "scope_and_credit": "The low-degree endpoint answers the component-count clause. The common optimizer also implies the pairwise and largest-component statement within this same degree class.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "76eb77f13716629c4f40ba61d4feb9b4f911138d9bc39b4d168f477542a4a6df",
+  "repository": "lean4human/L4H-20261210-234809-4A11-FixedBudgetComponentCountTransfers",
+  "reviewer_operation": "site-review-YdYYkXat-HsK3batC3q6RNdFFWYf7HIvbj5e4T2h--8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript specifies the inclusive scores, exact deletion size, pointwise ratio, optimistic selection, and all four clauses answering the fixed-budget component-count question in Section 9. The paper's budget lower bound and the Lean graph order guard keep the survivor nonempty. The unrestricted tree witness gives vanishing for all four directions and every source tie. At fixed degree bound at least three the inbound pointwise estimate implies positive optimistic ratios, while the subcubic result establishes zero optimistic infima in both outgoing directions for any such bound by inclusion. At degree at most two the shared optimizer yields unit optimistic transfer for each positive target. The independent questions on sharp pairwise and largest-component constants in general restricted classes, proportional budgets, additional profile functionals and normalizations, and failure-probability breakpoints have separate coordinates in the source evidence.",
+  "source_digest": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d",
+  "target_id": "proposition"
+}

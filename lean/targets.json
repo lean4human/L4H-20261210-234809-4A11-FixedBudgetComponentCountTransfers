@@ -24,6 +24,30 @@
           "value": "该分类确定树和固定度数上界的图类中，哪些涉及分量数的转移方向可以趋零，同时给出转入方向的逐点正下界，以及最大度至多二时的共同最优解。"
         }
       },
+      "review": {
+        "boundary_cases": "A budget of at least two below the order leaves at least one survivor and implies the paper's minimum order of three. When only one vertex survives, component-count damage is zero, and the target guards exclude division by zero while the degree-two common optimizer still applies.",
+        "correspondence": {
+          "conclusion": "The target asks for a common tree witness with four pointwise small ratios, two pointwise incoming lower bounds at fixed degree, separate nonempty subcubic domains with zero outgoing optimistic infima, and a shared optimizer with optimistic ratio one on the positive-target ordered pairs at degree at most two.",
+          "correspondence": "Each frozen clause has a corresponding Lean quantifier block and uses the same directed numerator and target denominator. The two stronger pointwise comparisons imply the optimistic statements in the original terminology because the set of exact source optimizers is finite and nonempty.",
+          "definitions": "The Lean survivor graph is the induced graph on vertices outside the deletion. The multiset lists component sizes with multiplicity. The three natural-number damages use the component count less one, the missing pairs from the original order, and the drop in largest component size from the original order.",
+          "hypotheses": "The common outer budget is at least two and strictly below the order in every graph clause. Solutions delete exactly that many vertices. The tree and connected graph domains, degree bounds, positive epsilon, and positive target guards occur in the clauses that use them.",
+          "reviewer": "site-review-YdYYkXat-HsK3batC3q6RNdFFWYf7HIvbj5e4T2h--8",
+          "scope": "The selected source clause covers whether transfers involving component count vanish at fixed budget. The fixed-degree inbound lower bound requires only uniform positivity, and the common optimizer in the lowest degree class also settles pairwise and largest-component transfers within that class.",
+          "source_statement": "The first paragraph of Section 9 on page 17 of Uğurlu's first arXiv version asks whether the component-count directions remain vanishing on trees or bounded-degree graphs. The frozen formulation answers that clause for each exact fixed budget at least two on the inclusive damage scale of Definitions 1 and 2."
+        },
+        "dependencies": "Definitions 1 and 2 fix the scores and optimistic tie convention. Proposition 29 and Remark 30 supply the unrestricted comparison and identify the restricted-class question. The fixed Trureturing classification and its subcubic witness supply the later proof evidence.",
+        "domains": "The quantified graphs are finite simple undirected graphs. Each clause restricts the graph to a tree or a connected graph as appropriate. Both outgoing subcubic ratio sets quantify over finite vertex types and retain their own positive target maximum.",
+        "evidence": {
+          "audit_sha256": "3e4c3fabc7b2f9cbad0387c00bd4cd630de0a1d1d29247847e9b25aed20ed68d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "76eb77f13716629c4f40ba61d4feb9b4f911138d9bc39b4d168f477542a4a6df"
+        },
+        "nonvacuity": "Exact-budget deletions and their maxima exist because the feasible family is finite and nonempty. The first tree has three positive maxima, the two outgoing ratio sets are expressly nonempty, and the degree-two common optimizer is an explicit existential obligation.",
+        "preparer": "site-publication-522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
+        "reviewer": "site-review-YdYYkXat-HsK3batC3q6RNdFFWYf7HIvbj5e4T2h--8",
+        "source_sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d",
+        "target_digest": "eaa6211570f7f197f72add4f188da4b441515b2cdd0a71c8bdbf4a14decde158"
+      },
       "source": {
         "authors": [
           "Onur Uğurlu"
@@ -34,7 +58,7 @@
         "revision": "522cddcfc1bf2a89eb20eb94ab4b01c36b138f59",
         "sha256": "1ada9d447ac225d4f3c93070191a8a46cb3390aaf0e4fcddcf992dcf36d8f28d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "eaa6211570f7f197f72add4f188da4b441515b2cdd0a71c8bdbf4a14decde158"
     }
   }
